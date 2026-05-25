@@ -1,0 +1,74 @@
+const mysql = require("mysql2/promise");
+
+let connection = null;
+
+async function connectToDatabase() {
+    if (connection !== null) {
+        return connection;
+    }
+
+    connection = await mysql.createConnection({
+        host: process.env.DB_HOST,
+        port: Number(process.env.DB_PORT),
+        database: process.env.DB_NAME,
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+    });
+
+    console.log("Connected to MySQL");
+
+    return connection;
+}
+
+async function closeDatabaseConnection() {
+    if (connection !== null) {
+        await connection.end();
+        connection = null;
+        console.log("MySQL connection closed");
+    }
+}
+
+const allowedTables = {
+    users: ["username", "email", "password"],
+    tasks: ["title", "description", "is_completed", "user_id"],
+};
+
+async function insertIntoTable(tableName, row) {
+    const db = await connectToDatabase();
+
+    const allowedColumns = allowedTables[tableName];
+
+    if (!allowedColumns) {
+        throw new Error(`Table is not allowed: ${tableName}`);
+    }
+
+    const rowColumns = Object.keys(row);
+
+    for (const column of rowColumns) {
+        if (!allowedColumns.includes(column)) {
+            throw new Error(`Invalid column "${column}" for table "${tableName}"`);
+        }
+    }
+
+    const columns = rowColumns;
+
+    const placeholders = columns.map(() => "?").join(", ");
+    const columnNames = columns.join(", ");
+    const values = columns.map((column) => row[column]);
+
+    const insertSqlQuery = `
+    INSERT INTO ${tableName} (${columnNames})
+    VALUES (${placeholders})
+  `;
+
+    const [result] = await db.execute(insertSqlQuery, values);
+
+    return result.insertId;
+}
+
+
+module.exports = {
+    connectToDatabase,
+    closeDatabaseConnection,
+    insertIntoTable,
+};

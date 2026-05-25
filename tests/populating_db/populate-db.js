@@ -1,31 +1,57 @@
-const mysql = require("mysql2/promise");
+const dbModules = require("../../controller/db_modules.js");
+
+const insertIntoTable = dbModules.insertIntoTable;
+const closeDatabaseConnection = dbModules.closeDatabaseConnection;
+
+const numberOfTestUsers = 1000;
+const maxNumberOfTasksPerUser = 100;
+
+const usersTable = "users";
+const tasksTable = "tasks";
+
 
 async function main() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  });
+    for (let i = 0; i < numberOfTestUsers; i++) {
+        const user = {
+            username: "username_" + i,
+            email: "username_" + i + "@gmail.com",
+            password: "password_" + i,
+        };
 
-  console.log("Connected to MySQL");
+        const userID = await insertIntoTable(usersTable, user);
 
-  const [result] = await connection.execute(
-    `
-    INSERT INTO users (username, email, password)
-    VALUES (?, ?, ?)
-    `,
-    ["test_user", "test@example.com", "test_password"]
-  );
+        const numberOfTasks = Math.floor(Math.random() * (maxNumberOfTasksPerUser + 1));
 
-  console.log("Inserted user with id:", result.insertId);
+        for (let j = 0; j < numberOfTasks; j++) {
+            const task = {
+                title: "Task " + i + "_" + j,
+                description: "description " + j + " for user " + i,
+                user_id: userID,
+            };
 
-  await connection.end();
+            await insertIntoTable(tasksTable, task);
+        }
+
+        console.log(
+            "Inserted user " +
+            (i + 1) +
+            "/" +
+            numberOfTestUsers +
+            " with " +
+            numberOfTasks +
+            " tasks"
+        );
+    }
 }
 
-main().catch((error) => {
-  console.error("Failed to populate database:");
-  console.error(error);
-  process.exit(1);
-});
+main()
+    .then(async () => {
+        console.log("Database populated successfully");
+        await closeDatabaseConnection();
+    })
+    .catch(async (error) => {
+        console.error("Failed to populate database:");
+        console.error(error);
+        await closeDatabaseConnection();
+        process.exit(1);
+    });
