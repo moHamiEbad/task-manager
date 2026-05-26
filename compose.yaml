@@ -22,11 +22,17 @@ services:
         timeout: 5s
         retries: 20
 
-  populate-db:
+  app:
     build: .
-    container_name: task_manager_populate_db
+    container_name: task_manager_app
+    restart: unless-stopped
+
+    ports:
+      - "${NODE_HOST_PORT}:3000"
 
     environment:
+      PORT: 3000
+
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: ${MYSQL_DATABASE}
@@ -37,7 +43,11 @@ services:
       mysql:
         condition: service_healthy
 
-    command: npm run populate-db
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+    command: npm run dev:docker
 
 volumes:
   task_manager_mysql_data:

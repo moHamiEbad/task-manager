@@ -33,6 +33,22 @@ const allowedTables = {
     tasks: ["title", "description", "is_completed", "user_id"],
 };
 
+
+async function isDatabaseEmpty() {
+    const db = await connectToDatabase();
+
+    const [userRows] = await db.execute("SELECT COUNT(*) AS count FROM users");
+
+    const userCount = Number(userRows[0].count);
+
+    if (userCount === 0) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+
 async function insertIntoTable(tableName, row) {
     const db = await connectToDatabase();
 
@@ -68,7 +84,7 @@ async function insertIntoTable(tableName, row) {
 
 
 module.exports = {
-    connectToDatabase,
+    isDatabaseEmpty,
     closeDatabaseConnection,
     insertIntoTable,
 };
