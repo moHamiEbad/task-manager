@@ -48,6 +48,31 @@ async function isDatabaseEmpty() {
     }
 }
 
+async function getUserID(user) {
+    const db = await connectToDatabase();
+
+    const sql = 'SELECT id FROM users WHERE username = ? AND password = ?';
+
+    const [rows] = await db.execute(sql, [user.username, user.password]);
+
+    if (rows.length === 0) {
+        throw new Error(`No user found for user ${user.username}`);
+    } else if (rows.length > 1) {
+        throw new Error(`Found multiple users for user ${user.username}`);
+    }
+
+    return rows[0].id;
+}
+
+async function getTasks(userID) {
+    const db = await connectToDatabase();
+
+    const sql = 'SELECT * FROM tasks WHERE user_id = ?';
+    const [rows] = await db.execute(sql, [userID]);
+
+    return rows;
+}
+
 
 async function insertIntoTable(tableName, row) {
     const db = await connectToDatabase();
@@ -86,5 +111,7 @@ async function insertIntoTable(tableName, row) {
 module.exports = {
     isDatabaseEmpty,
     closeDatabaseConnection,
+    getUserID,
+    getTasks,
     insertIntoTable,
 };
