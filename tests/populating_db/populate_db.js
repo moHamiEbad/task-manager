@@ -1,5 +1,6 @@
 const dbModules = require("../../controller/db_modules.js");
 
+const isDatabaseEmpty = dbModules.isDatabaseEmpty;
 const insertIntoTable = dbModules.insertIntoTable;
 const closeDatabaseConnection = dbModules.closeDatabaseConnection;
 
@@ -11,6 +12,13 @@ const tasksTable = "tasks";
 
 
 async function main() {
+    const databaseIsEmpty = await isDatabaseEmpty();
+
+    if (!databaseIsEmpty) {
+        console.log("Database already has data. Skipping population.");
+        return;
+    }
+
     for (let i = 0; i < numberOfTestUsers; i++) {
         const user = {
             username: "username_" + i,
@@ -46,7 +54,6 @@ async function main() {
 
 main()
     .then(async () => {
-        console.log("Database populated successfully");
         await closeDatabaseConnection();
     })
     .catch(async (error) => {

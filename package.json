@@ -2,12 +2,12 @@
   "name": "taskmanager",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
-  },
+  "main": "app.js",
   "scripts": {
-    "populate-db": "node tests/populating_db/populate-db.js"
+    "start": "node app.js",
+    "dev": "nodemon --legacy-watch app.js",
+    "populate-db": "node tests/populating_db/populate_db.js",
+    "dev:docker": "npm run populate-db && npm run dev"
   },
   "repository": {
     "type": "git",
@@ -22,6 +22,10 @@
   },
   "homepage": "https://github.com/moHamiEbad/task-manager#readme",
   "dependencies": {
+    "express": "^5.2.1",
     "mysql2": "^3.22.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
