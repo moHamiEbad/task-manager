@@ -105,6 +105,7 @@ async function insertIntoTable(tableName, row) {
 
 
 module.exports = {
+    connectToDatabase,
     isDatabaseEmpty,
     closeDatabaseConnection,
     getUserID,
