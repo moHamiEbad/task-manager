@@ -41,11 +41,7 @@ async function isDatabaseEmpty() {
 
     const userCount = Number(userRows[0].count);
 
-    if (userCount === 0) {
-        return true;
-    } else {
-        return false;
-    }
+    return userCount === 0;
 }
 
 async function getUserID(user) {
@@ -98,9 +94,9 @@ async function insertIntoTable(tableName, row) {
     const values = columns.map((column) => row[column]);
 
     const insertSqlQuery = `
-    INSERT INTO ${tableName} (${columnNames})
-    VALUES (${placeholders})
-  `;
+        INSERT INTO ${tableName} (${columnNames})
+        VALUES (${placeholders})
+    `;
 
     const [result] = await db.execute(insertSqlQuery, values);
 

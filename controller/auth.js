@@ -1,7 +1,7 @@
 const dbModules = require("./db_modules");
-const { getUserID, insertIntoTable } = dbModules;
+const {getUserID, insertIntoTable} = dbModules;
 
-async function login(req, res) {
+function login(req, res) {
     const user = {
         username: req.body.username,
         password: req.body.password,
@@ -23,7 +23,7 @@ async function login(req, res) {
         })
 }
 
-async function signup(req, res) {
+function signup(req, res) {
     const user = {
         username: req.body.username,
         email: req.body.email,
