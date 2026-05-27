@@ -1,5 +1,4 @@
-USE task_manager_db;
-
+-- migrate:up
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(30) NOT NULL UNIQUE,
@@ -23,3 +22,6 @@ CREATE TABLE tasks (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+-- migrate:down
+DROP TABLE tasks;
+DROP TABLE users;
