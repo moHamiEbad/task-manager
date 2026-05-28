@@ -1,70 +1,61 @@
 const dbModules = require("./db_modules");
 const {getUserByUsername, insertIntoTable} = dbModules;
 const hashModules = require('./hash_modules')
+const AppError = require("../model/AppError");
 
-async function login(req, res) {
+async function login(req, res, next) {
     try {
         const username = req.body.username;
         const password = req.body.password;
 
+        if (!username || !password) throw new AppError("Username and password are required", 400);
+
         const user = await getUserByUsername(username)
 
-        if (!user) {
-            return res.status(401).json({
-                status: "error",
-                message: "Invalid username or password",
-            });
-        }
+        if (!user) throw new AppError("Invalid username or password", 401);
 
         const passwordIsCorrect = await hashModules.compare(
             password,
             user.password_hash
         );
 
-        if (!passwordIsCorrect) {
-            return res.status(401).json({
-                status: "error",
-                message: "Invalid username or password",
-            });
-        }
+        if (!passwordIsCorrect) throw new AppError("Invalid username or password", 401);
 
-        res.json({
+        res.status(200).json({
             status: "ok",
             message: `User ID: ${user.id}`,
         });
     } catch (err) {
-        console.log(err);
-
-        res.status(500).json({
-            status: "error",
-            message: "Internal server error while logging in",
-        });
+        next(err);
     }
 }
 
-async function signup(req, res) {
+async function signup(req, res, next) {
     try {
-        const passwordHash = await hashModules.hash(req.body.password);
+        const username = req.body.username;
+        const email = req.body.email;
+        const password = req.body.password;
+
+        if (!username || !email || !password) {
+            throw new AppError("Username, email, and password are required", 400);
+        }
+
+        const passwordHash = await hashModules.hash(password);
 
         const user = {
-            username: req.body.username,
-            email: req.body.email,
+            username,
+            email,
             password_hash: passwordHash,
         };
 
         const userId = await insertIntoTable("users", user);
 
-        res.json({
+        res.status(201).json({
             status: "ok",
             message: `User ID: ${userId}`,
         });
     } catch (err) {
-        console.log(err);
-
-        res.status(500).json({
-            status: "error",
-            message: "Could not create user",
-        });
+        next(err);
     }
 }
 
