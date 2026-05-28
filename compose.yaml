@@ -39,6 +39,10 @@ services:
       DB_USER: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
 
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      DBMATE_MIGRATIONS_DIR: /app/db/migrations
+      DBMATE_SCHEMA_FILE: /app/db/schema.sql
+
     depends_on:
       mysql:
         condition: service_healthy

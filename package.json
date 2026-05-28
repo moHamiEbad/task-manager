@@ -6,7 +6,12 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon --legacy-watch app.js",
-    "populate-db": "node tests/populating_db/populate_db.js",
+    "populate-db": "node scripts/tests/populate_db.js",
+    "db:new": "dbmate new",
+    "db:up": "dbmate up",
+    "db:down": "dbmate down",
+    "db:status": "dbmate status",
+    "db:dump": "dbmate dump",
     "dev:docker": "npm run populate-db && npm run dev"
   },
   "repository": {
@@ -22,10 +27,12 @@
   },
   "homepage": "https://github.com/moHamiEbad/task-manager#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "express": "^5.2.1",
     "mysql2": "^3.22.3"
   },
   "devDependencies": {
+    "dbmate": "^2.33.0",
     "nodemon": "^3.1.14"
   }
 }

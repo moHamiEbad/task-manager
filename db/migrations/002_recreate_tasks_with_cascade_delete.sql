@@ -1,17 +1,16 @@
-USE task_manager_db;
+-- migrate:up
+ALTER TABLE tasks
+DROP FOREIGN KEY tasks_ibfk_1;
 
-DROP TABLE tasks;
+ALTER TABLE tasks
+ADD CONSTRAINT fk_tasks_user_id
+FOREIGN KEY (user_id) REFERENCES users(id)
+ON DELETE CASCADE;
 
-CREATE TABLE tasks (
-    id           INT PRIMARY KEY AUTO_INCREMENT,
+-- migrate:down
+ALTER TABLE tasks
+DROP FOREIGN KEY fk_tasks_user_id;
 
-    title        VARCHAR(30) NOT NULL,
-    description  VARCHAR(200),
-    is_completed BOOLEAN     NOT NULL DEFAULT FALSE,
-
-    created_at   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-    user_id      INT         NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+ALTER TABLE tasks
+ADD CONSTRAINT tasks_ibfk_1
+FOREIGN KEY (user_id) REFERENCES users(id);

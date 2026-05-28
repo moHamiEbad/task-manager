@@ -1,8 +1,8 @@
 const dbModules = require("./db_modules");
-const { getTasks, insertIntoTable } = dbModules;
+const {getTasks, insertIntoTable} = dbModules;
 
 
-async function getAllTasks(req, res){
+function getCurrentUserTasks(req, res) {
     const userId = req.params.id;
     getTasks(userId)
         .then((tasks) => {
@@ -22,7 +22,7 @@ async function getAllTasks(req, res){
 }
 
 
-async function addTask(req, res) {
+function addTask(req, res) {
     const task = {
         title: req.body.title,
         description: req.body.description,
@@ -48,6 +48,6 @@ async function addTask(req, res) {
 
 
 module.exports = {
-    getAllTasks,
+    getCurrentUserTasks,
     addTask,
 }
