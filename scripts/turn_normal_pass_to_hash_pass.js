@@ -1,4 +1,4 @@
-const bcrypt = require("bcryptjs");
+const {hash} = require("../controller/hash_modules.js");
 const dbModules = require("../controller/db_modules");
 
 const {connectToDatabase, closeDatabaseConnection} = dbModules;
@@ -27,7 +27,7 @@ async function main() {
         }
 
         for (const user of users) {
-            const passwordHash = await bcrypt.hash(user.password, SALT_ROUNDS);
+            const passwordHash = await hash(user.password_hash);
 
             await db.execute(
                 `

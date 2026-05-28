@@ -20,6 +20,7 @@ async function connectToDatabase() {
     return connection;
 }
 
+
 async function closeDatabaseConnection() {
     if (connection !== null) {
         await connection.end();
@@ -28,8 +29,9 @@ async function closeDatabaseConnection() {
     }
 }
 
+
 const allowedTables = {
-    users: ["username", "email", "password"],
+    users: ["username", "email", "password_hash"],
     tasks: ["title", "description", "is_completed", "user_id"],
 };
 
@@ -43,6 +45,27 @@ async function isDatabaseEmpty() {
 
     return userCount === 0;
 }
+
+
+async function getUserByUsername(username) {
+    const db = await connectToDatabase();
+
+    const sql = `
+        SELECT id, username, email, password_hash
+        FROM users
+        WHERE username = ?`;
+
+    const [rows] = await db.execute(sql, [username]);
+
+    if (rows.length === 0) {
+        throw new Error(`No user found for user ${user.username}`);
+    } else if (rows.length > 1) {
+        throw new Error(`Found multiple users for user ${user.username}`);
+    }
+
+    return rows[0];
+}
+
 
 async function getUserID(user) {
     const db = await connectToDatabase();
@@ -60,6 +83,7 @@ async function getUserID(user) {
     return rows[0].id;
 }
 
+
 async function getTasks(userID) {
     const db = await connectToDatabase();
 
@@ -68,7 +92,6 @@ async function getTasks(userID) {
 
     return rows;
 }
-
 
 async function insertIntoTable(tableName, row) {
     const db = await connectToDatabase();
@@ -103,12 +126,12 @@ async function insertIntoTable(tableName, row) {
     return result.insertId;
 }
 
-
 module.exports = {
     connectToDatabase,
     isDatabaseEmpty,
     closeDatabaseConnection,
     getUserID,
+    getUserByUsername,
     getTasks,
     insertIntoTable,
 };

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon --legacy-watch app.js",
-    "populate-db": "node tests/populating_db/populate_db.js",
+    "populate-db": "node scripts/tests/populate_db.js",
     "db:new": "dbmate new",
     "db:up": "dbmate up",
     "db:down": "dbmate down",

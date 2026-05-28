@@ -4,6 +4,7 @@ const isDatabaseEmpty = dbModules.isDatabaseEmpty;
 const insertIntoTable = dbModules.insertIntoTable;
 const closeDatabaseConnection = dbModules.closeDatabaseConnection;
 
+// TODO: SET THESE CONSTANTS AS ENV VARS
 const numberOfTestUsers = 1000;
 const maxNumberOfTasksPerUser = 100;
 
