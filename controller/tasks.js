@@ -1,53 +1,70 @@
 const dbModules = require("./db_modules");
-const {getTasks, insertIntoTable} = dbModules;
+const AppError = require("../model/AppError");
+const BaseController = require("./BaseController");
+const {getTasks, insertIntoTable, getUserById} = dbModules;
 
+class TasksController extends BaseController {
+    constructor() {
+        super();
 
-function getCurrentUserTasks(req, res) {
-    const userId = req.params.id;
-    getTasks(userId)
-        .then((tasks) => {
-            res.json({
-                status: "ok",
-                message: {
-                    tasks: tasks,
-                }
-            })
-        })
-        .catch((err) => {
-            res.status(404).json({
-                status: "error",
-                message: err,
-            })
-        });
-}
-
-
-function addTask(req, res) {
-    const task = {
-        title: req.body.title,
-        description: req.body.description,
-        user_id: req.params.id,
+        this.getCurrentUserTasks = this.wrap(this.getCurrentUserTasks);
+        this.addTask = this.wrap(this.addTask);
     }
 
-    insertIntoTable("tasks", task)
-        .then(taskId => {
-            res
-                .json({
+    async getCurrentUserTasks(req, res, next) {
+        const userId = Number(req.params.id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return next(new AppError("Invalid user id", 400));
+        }
+
+        const user = await getUserById(userId);
+
+        if (!user) {
+            throw new AppError("User does not exist", 404);
+        }
+
+        getTasks(userId)
+            .then((tasks) => {
+                res.status(200).json({
+                    status: "ok",
+                    message: {
+                        tasks: tasks,
+                    }
+                })
+            })
+            .catch((err) => next(err));
+    }
+
+
+    async addTask(req, res, next) {
+        const userId = Number(req.params.id);
+        const title = req.body.title;
+        const description = req.body.description;
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return next(new AppError("Invalid user id", 400));
+        }
+
+        if (!title) {
+            return next(new AppError("Task title is required", 400));
+        }
+
+        const task = {
+            title,
+            description,
+            user_id: userId,
+        };
+
+        insertIntoTable("tasks", task)
+            .then((taskId) => {
+                res.status(201).json({
                     status: "ok",
                     message: `Task ID: ${taskId}`,
-                })
-        })
-        .catch((err) => {
-            console.log(err);
-            res.status(404).json({
-                status: "error",
-                message: err,
+                });
             })
-        })
+            .catch((err) => next(err));
+    }
 }
 
-
-module.exports = {
-    getCurrentUserTasks,
-    addTask,
-}
+module.exports = new TasksController();

@@ -1,9 +1,9 @@
 const express = require("express");
-const {getCurrentUserTasks, addTask} = require("../controller/tasks");
+const taskController = require("../controller/tasks");
 const router = express.Router();
 
 router.route("/:id/tasks")
-    .get(getCurrentUserTasks)
-    .post(addTask);
+    .get(taskController.getCurrentUserTasks)
+    .post(taskController.addTask);
 
 module.exports = router;
