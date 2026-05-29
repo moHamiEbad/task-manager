@@ -2,9 +2,18 @@ const dbModules = require("./db_modules");
 const {getUserByUsername, insertIntoTable} = dbModules;
 const hashModules = require('./hash_modules')
 const AppError = require("../model/AppError");
+const BaseController = require("./BaseController");
 
-async function login(req, res, next) {
-    try {
+
+class AuthController extends BaseController {
+    constructor() {
+        super();
+
+        this.login = this.wrap(this.login);
+        this.signup = this.wrap(this.signup);
+    }
+
+    async login(req, res) {
         const username = req.body.username;
         const password = req.body.password;
 
@@ -25,13 +34,9 @@ async function login(req, res, next) {
             status: "ok",
             message: `User ID: ${user.id}`,
         });
-    } catch (err) {
-        next(err);
     }
-}
 
-async function signup(req, res, next) {
-    try {
+    async signup(req, res) {
         const username = req.body.username;
         const email = req.body.email;
         const password = req.body.password;
@@ -54,13 +59,7 @@ async function signup(req, res, next) {
             status: "ok",
             message: `User ID: ${userId}`,
         });
-    } catch (err) {
-        next(err);
     }
 }
 
-
-module.exports = {
-    login,
-    signup,
-};
+module.exports = new AuthController();
