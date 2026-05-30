@@ -3,6 +3,7 @@ const cookieParser = require("cookie-parser");
 
 const errorHandler = require("./middleware/errorHandler");
 const requireAuth = require("./middleware/requireAuth");
+const pageNotFoundHandler = require("./middleware/pageNotFoundHandler");
 
 const app = express();
 const PORT = process.env.PORT;
@@ -15,6 +16,8 @@ app.use(cookieParser());
 
 app.use('/', authRoutes);
 app.use("/users", requireAuth, tasksRoutes);
+
+app.use(pageNotFoundHandler);
 
 app.use(errorHandler);
 
