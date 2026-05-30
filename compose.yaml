@@ -43,6 +43,11 @@ services:
       DBMATE_MIGRATIONS_DIR: /app/db/migrations
       DBMATE_SCHEMA_FILE: /app/db/schema.sql
 
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      ACCESS_TOKEN_COOKIE_MAX_AGE_DAYS: ${ACCESS_TOKEN_COOKIE_MAX_AGE_DAYS}
+      NODE_ENV: ${NODE_ENV}
+
     depends_on:
       mysql:
         condition: service_healthy

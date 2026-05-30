@@ -12,7 +12,7 @@ class TasksController extends BaseController {
     }
 
     async getCurrentUserTasks(req, res, next) {
-        const userId = Number(req.params.id);
+        const userId = req.user.id;
 
         if (!Number.isInteger(userId) || userId <= 0) {
             return next(new AppError("Invalid user id", 400));
@@ -24,21 +24,19 @@ class TasksController extends BaseController {
             throw new AppError("User does not exist", 404);
         }
 
-        getTasks(userId)
-            .then((tasks) => {
-                res.status(200).json({
-                    status: "ok",
-                    message: {
-                        tasks: tasks,
-                    }
-                })
-            })
-            .catch((err) => next(err));
+        const tasks = await getTasks(userId);
+
+        res.status(200).json({
+            status: "ok",
+            message: {
+                tasks: tasks,
+            }
+        });
     }
 
 
     async addTask(req, res, next) {
-        const userId = Number(req.params.id);
+        const userId = Number(req.user.id);
         const title = req.body.title;
         const description = req.body.description;
 
@@ -56,14 +54,12 @@ class TasksController extends BaseController {
             user_id: userId,
         };
 
-        insertIntoTable("tasks", task)
-            .then((taskId) => {
-                res.status(201).json({
-                    status: "ok",
-                    message: `Task ID: ${taskId}`,
-                });
-            })
-            .catch((err) => next(err));
+        const taskId = await insertIntoTable("tasks", task)
+
+        res.status(201).json({
+            status: "ok",
+            message: `Task ID: ${taskId}`,
+        });
     }
 }
 
