@@ -3,6 +3,9 @@ const {getUserByUsername, insertIntoTable} = dbModules;
 const hashModules = require('./hash_modules')
 const AppError = require("../model/AppError");
 const BaseController = require("./BaseController");
+const {createAccessToken} = require("../utils/jwt")
+const config = require("../config/config")
+
 
 
 class AuthController extends BaseController {
@@ -30,9 +33,22 @@ class AuthController extends BaseController {
 
         if (!passwordIsCorrect) throw new AppError("Invalid username or password", 401);
 
+        const token = createAccessToken(user);
+
+        res.cookie("accessToken", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: config.accessTokenCookieMaxAgeMs,
+        });
+
         res.status(200).json({
             status: "ok",
-            message: `User ID: ${user.id}`,
+            message: "Logged in successfully",
+            user: {
+                id: user.id,
+                username: user.username,
+            },
         });
     }
 
@@ -53,11 +69,39 @@ class AuthController extends BaseController {
             password_hash: passwordHash,
         };
 
-        const userId = await insertIntoTable("users", user);
+        user.id = await insertIntoTable("users", user);
+
+        const token = createAccessToken(user);
+
+        res.cookie("accessToken", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: config.accessTokenCookieMaxAgeMs,
+        });
 
         res.status(201).json({
             status: "ok",
-            message: `User ID: ${userId}`,
+            message: "User signed up successfully",
+            user: {
+                id: user.id,
+                username: user.username,
+                email: user.email,
+            },
+        });
+    }
+
+    logout(req, res) {
+        res.clearCookie("accessToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+        });
+
+        res.status(200).json({
+            status: "ok",
+            message: "Logged out successfully",
+            user: res.user,
         });
     }
 }
