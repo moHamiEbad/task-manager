@@ -6,7 +6,7 @@ const insertIntoTable = dbModules.insertIntoTable;
 const closeDatabaseConnection = dbModules.closeDatabaseConnection;
 
 // TODO: SET THESE CONSTANTS AS ENV VARS
-const numberOfTestUsers = 9000;
+const numberOfTestUsers = 1000;
 const maxNumberOfTasksPerUser = 100;
 
 const usersTable = "users";
