@@ -54,9 +54,35 @@ services:
 
     volumes:
       - .:/app
-      - /app/node_modules
+      - task_manager_node_modules:/app/node_modules
 
     command: npm run dev:docker
 
+
+  k6:
+    image: grafana/k6:latest
+    container_name: task_manager_k6
+
+    profiles:
+      - loadtest
+
+    environment:
+      BASE_URL: http://app:3000
+      LOGIN_PATH: /login
+      SIGNUP_PATH: /signup
+      LOGOUT_PATH: /logout
+      TASKS_PATH: /users/tasks
+
+    volumes:
+      - ./scripts/tests/load:/scripts:ro
+
+    depends_on:
+      - app
+
+    entrypoint: ["k6"]
+    command: ["run", "/scripts/task_flow.js"]
+
+
 volumes:
   task_manager_mysql_data:
+  task_manager_node_modules:

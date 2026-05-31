@@ -1,4 +1,5 @@
 const dbModules = require("../../controller/db_modules.js");
+const hashModules = require("../../controller/hash_modules");
 
 const isDatabaseEmpty = dbModules.isDatabaseEmpty;
 const insertIntoTable = dbModules.insertIntoTable;
@@ -24,8 +25,9 @@ async function main() {
         const user = {
             username: "username_" + i,
             email: "username_" + i + "@gmail.com",
-            password: "password_" + i,
         };
+
+        user.password_hash = await hashModules.hash("password_" + i)
 
         const userID = await insertIntoTable(usersTable, user);
 
