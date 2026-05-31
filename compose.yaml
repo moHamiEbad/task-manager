@@ -71,7 +71,7 @@ services:
       LOGIN_PATH: /login
       SIGNUP_PATH: /signup
       LOGOUT_PATH: /logout
-      TASKS_PATH: users/tasks
+      TASKS_PATH: /users/tasks
 
     volumes:
       - ./scripts/tests/load:/scripts:ro
