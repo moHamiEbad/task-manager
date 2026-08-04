@@ -2,10 +2,12 @@
   "name": "taskmanager",
   "version": "1.0.0",
   "description": "",
-  "main": "app.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon --legacy-watch app.js",
+    "dev": "tsx watch server.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc",
+    "start": "node dist/server.js",
     "populate-db": "node scripts/tests/populate_db.js",
     "db:new": "dbmate new",
     "db:up": "dbmate up",
@@ -34,7 +36,12 @@
     "mysql2": "^3.22.3"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.1.2",
     "dbmate": "^2.33.0",
-    "nodemon": "^3.1.14"
+    "tsx": "^4.23.4",
+    "typescript": "^7.0.2"
   }
 }
