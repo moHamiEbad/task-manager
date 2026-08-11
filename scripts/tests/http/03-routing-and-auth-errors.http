@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:3000
+
+# Routing and authentication boundary checks.
+
+### 1. Ensure REST Client is logged out before unauthenticated checks
+# Expected: 200
+# Logout is currently an unprotected route, so this also works when already logged out.
+# @name ensureLoggedOut
+POST {{baseUrl}}/logout
+
+### 2. Protected GET without authentication
+# Run request 1 first.
+# Expected: 401
+# Expected body:
+# {
+#   "status": "error",
+#   "message": "You must log in first"
+# }
+# @name protectedGetWithoutAuth
+GET {{baseUrl}}/users/tasks
+
+### 3. Protected POST without authentication
+# Expected: 401
+# Expected message: "You must log in first"
+# @name protectedPostWithoutAuth
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "Unauthorized task",
+  "description": "This must not be inserted"
+}
+
+### 4. Unknown GET route
+# Expected: 404
+# Expected message: "Cannot GET /does-not-exist"
+# @name unknownGetRoute
+GET {{baseUrl}}/does-not-exist
+
+### 5. Unknown POST route
+# Expected: 404
+# Expected message: "Cannot POST /does-not-exist"
+# @name unknownPostRoute
+POST {{baseUrl}}/does-not-exist
+Content-Type: application/json
+
+{}
+
+### 6. Valid prefix but unknown protected route
+# Because /users is protected globally, authentication is checked BEFORE the 404 handler.
+# While logged out, expected: 401, not 404.
+# This is useful characterization of the CURRENT middleware order.
+# @name unknownUsersRouteWithoutAuth
+GET {{baseUrl}}/users/does-not-exist

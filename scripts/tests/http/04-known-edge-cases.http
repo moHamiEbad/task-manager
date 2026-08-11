@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:3000
+@password = test-password
+
+# These are behavior probes, not ordinary happy-path regression requests.
+# They are intentionally separated because they may expose bugs in the current code.
+
+### 1. Setup - create authenticated user
+# Expected: 201
+# @name signupEdgeUser
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "rest_edge_{{$timestamp}}",
+  "email": "rest_edge_{{$timestamp}}@example.com",
+  "password": "{{password}}"
+}
+
+### 2. Task with omitted description
+# Domain/database-wise, description appears optional because the DB column is nullable.
+# CURRENT IMPLEMENTATION PROBE:
+# The controller passes `undefined` to mysql2 when the property is omitted.
+# If this returns 500, record it as a bug to fix during the migration.
+# Desired API behavior would normally be 201.
+# @name addTaskWithoutDescription
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "No description"
+}
+
+### 3. Empty-string title
+# Expected: 400
+# Expected message: "Task title is required"
+# @name addTaskEmptyTitle
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Empty title should be rejected"
+}
+
+### 4. Invalid JWT cookie
+# This deliberately bypasses the normal login flow.
+# Expected: 401
+# Expected message: "Invalid or expired login session"
+# verifyAccessToken converts JWT verification failures into AppError(401).
+# @name invalidJwtCookie
+GET {{baseUrl}}/users/tasks
+Cookie: accessToken=this-is-not-a-valid-jwt
+
+### 5. Logout after edge-case checks
+# Expected: 200
+# @name logoutEdgeUser
+POST {{baseUrl}}/logout
