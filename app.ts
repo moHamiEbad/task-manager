@@ -6,15 +6,19 @@ import requireAuth from "./middleware/requireAuth";
 import pageNotFoundHandler from "./middleware/pageNotFoundHandler";
 
 import authRoutes from "./routes/auth";
-import tasksRoutes from "./routes/tasks";
+
+import { createTaskRouter } from "./adapters/http/routes/taskRoutes";
+import { taskController } from "./infrastructure/server/taskDependencies";
 
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
 
+const taskRoutes = createTaskRouter(taskController);
+
 app.use("/", authRoutes);
-app.use("/users", requireAuth, tasksRoutes);
+app.use("/users", requireAuth, taskRoutes);
 
 app.use(pageNotFoundHandler);
 app.use(errorHandler);
