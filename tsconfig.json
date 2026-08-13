@@ -29,13 +29,16 @@
   "include": [
     "app.ts",
     "server.ts",
-    "config/**/*",
     "controller/**/*",
     "middleware/**/*",
     "model/**/*",
     "routes/**/*",
-    "utils/**/*"
-  ],
+    "utils/**/*",
+    "domain/**/*",
+    "application/**/*",
+    "infrastructure/**/*",   
+    "adapters/**/*"
+],
 
   "exclude": [
     "node_modules",
