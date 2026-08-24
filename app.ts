@@ -7,8 +7,8 @@ import pageNotFoundHandler from "./middleware/pageNotFoundHandler";
 
 import authRoutes from "./routes/auth";
 
-import { createTaskRouter } from "./adapters/http/routes/taskRoutes";
-import { taskController } from "./infrastructure/server/taskDependencies";
+import { createTaskRouter } from "./src/adapters/http/routes/taskRoutes";
+import { taskController } from "./src/infrastructure/server/taskDependencies";
 
 const app = express();
 

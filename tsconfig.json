@@ -34,10 +34,7 @@
     "model/**/*",
     "routes/**/*",
     "utils/**/*",
-    "domain/**/*",
-    "application/**/*",
-    "infrastructure/**/*",   
-    "adapters/**/*"
+    "src/**/*"
 ],
 
   "exclude": [
