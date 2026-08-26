@@ -1,16 +1,13 @@
-import type {
-    ResultSetHeader,
-    RowDataPacket,
-} from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket, } from "mysql2/promise";
 
 import { Task } from "../../domain/entities/Task";
-import type { UserId } from "../../domain/types/identifiers";
+import type { UserId, TaskId } from "../../domain/types/identifiers";
 import type { TaskRepository } from "../../application/ports/TaskRepository";
 
 import { getMySqlConnection } from "../../infrastructure/database/mysql/connection";
 
 interface TaskRow extends RowDataPacket {
-    id: number;
+    id: TaskId;
     title: string;
     description: string | null;
     is_completed: number;
@@ -20,6 +17,7 @@ interface TaskRow extends RowDataPacket {
 }
 
 export class MySqlTaskRepository implements TaskRepository {
+    
     public async save(task: Task): Promise<Task> {
         const db = await getMySqlConnection();
 
