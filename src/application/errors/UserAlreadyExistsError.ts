@@ -1,6 +1,6 @@
 export class UserAlreadyExistsError extends Error {
     constructor(message: string) {
         super(message);
-        this.name = "InvalidUserParameter";
+        this.name = "UserAlreadyExistsError";
     }
 };
