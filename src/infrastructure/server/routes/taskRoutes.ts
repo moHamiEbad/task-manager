@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { TaskController } from "../controllers/TaskController";
+import type { TaskController } from "../../../adapters/http/controllers/TaskController";
 
 export function createTaskRouter(
     taskController: TaskController,
