@@ -82,6 +82,8 @@ export class TaskController {
     };
 
     private static getUserId(req: Request): UserId {
+        // TODO $ IMPORTANT SYNTAX: Just for the following line, we had to do "Type declaration merging" (add a new parameter to req which is user) and created the `epress.d.ts` file.
+        // But I don't get why it is a bad idea to put user inside the body of reqest which is possible, but GBT says that it is very unsafe.
         const userId = req.user?.id;
 
         if (userId === undefined) {

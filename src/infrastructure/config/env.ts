@@ -22,3 +22,7 @@ export function getNumberEnv(name: string): number {
 
     return value;
 }
+
+export function getAccessTokenCookieMaxAgeMs(): number {
+    return getNumberEnv("ACCESS_TOKEN_COOKIE_MAX_AGE_DAYS") * 24 * 60 * 60 * 1000;
+}

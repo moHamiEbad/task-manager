@@ -3,6 +3,8 @@ import type {UserRepository} from "../../ports/UserRepository";
 import type {PasswordHasher} from "../../ports/PasswordHasher";
 import type {TokenService} from "../../ports/TokenService";
 import {UserAlreadyExistsError} from "../../errors/UserAlreadyExistsError"
+import {InvalidRegisterInputError} from "../../errors/InvalidRegisterInputError"
+
 
 
 
@@ -26,6 +28,10 @@ export class RegisterUser {
     ) {}
 
     public async execute(input: RegisterUserInput): Promise<RegisterUserOutput> {
+
+        if (!input.username || !input.email || !input.password) {
+            throw new InvalidRegisterInputError("Username, email, and password are required",);
+        }          
         
         let existingUser = await this.userRepository.findByUsername(input.username);
 
