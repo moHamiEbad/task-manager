@@ -12,7 +12,7 @@ import { UserAlreadyExistsError } from "../../../application/errors/UserAlreadyE
 import { InvalidRegisterInputError } from "../../../application/errors/InvalidRegisterInputError"
 
 
-export class UserController {
+export class AuthController {
     public constructor(
         private readonly loginUser: LoginUser,
         private readonly registerUser: RegisterUser,
@@ -29,7 +29,7 @@ export class UserController {
 
             const { user, token } = await this.loginUser.execute({ username, password });
 
-            UserController.setAccessTokenCookie(res, token);
+            AuthController.setAccessTokenCookie(res, token);
 
             res.status(200).json({
                 status: "ok",
@@ -68,7 +68,7 @@ export class UserController {
 
             const { user, token } = await this.registerUser.execute({ username, email, password });
 
-            UserController.setAccessTokenCookie(res, token);
+            AuthController.setAccessTokenCookie(res, token);
 
             res.status(201).json({
                 status: "ok",
