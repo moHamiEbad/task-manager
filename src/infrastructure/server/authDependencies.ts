@@ -4,6 +4,7 @@ import { JwtTokenService } from "../../adapters/security/JwtTokenService";
 import { AuthController } from "../../adapters/http/controllers/AuthController";
 import { LoginUser } from "../../application/use-cases/auth/LoginUser";
 import { RegisterUser } from "../../application/use-cases/auth/RegisterUser";
+import { createRequirAuth } from "../../adapters/http/middleware/requireAuth";
 
 
 const userRepository = new MySqlUserRepository();
@@ -26,4 +27,6 @@ export const authController = new AuthController(
     loginUser,
     registerUser,
 );
+
+export const requireAuth = createRequirAuth(tokenService);
 
