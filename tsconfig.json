@@ -1,0 +1,48 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    "module": "NodeNext",
+    "types": ["node"],
+    "esModuleInterop": true,
+
+    "rootDir": ".",
+    "outDir": "dist",
+
+    "allowJs": true,
+    "checkJs": false,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+
+    "sourceMap": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true
+  },
+
+  "include": [
+    "app.ts",
+    "server.ts",
+    "controller/**/*",
+    "middleware/**/*",
+    "model/**/*",
+    "routes/**/*",
+    "utils/**/*",
+    "src/**/*"
+],
+
+  "exclude": [
+    "node_modules",
+    "dist",
+    "scripts/tests/load",
+    "scripts/tests/populate_db.js",
+    "scripts/turn_normal_pass_to_hash_pass.js",
+    "db/migrations"
+  ]
+}

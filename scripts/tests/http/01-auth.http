@@ -1,0 +1,137 @@
+@baseUrl = http://localhost:3000
+@password = test-password
+
+# Authentication-focused checks.
+# Run request 1 first because several later requests reuse its generated user.
+
+### 1. Signup - valid input
+# Expected: 201
+# Expected message: "User signed up successfully"
+# Expected: accessToken cookie is set.
+# @name signupValid
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "rest_auth_{{$timestamp}}",
+  "email": "rest_auth_{{$timestamp}}@example.com",
+  "password": "{{password}}"
+}
+
+### 2. Signup - duplicate username/email
+# Run request 1 first.
+# Expected: 409
+# Expected message: "Username or email already exists"
+# @name signupDuplicate
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "{{signupValid.request.body.$.username}}",
+  "email": "{{signupValid.request.body.$.email}}",
+  "password": "{{password}}"
+}
+
+### 3. Signup - missing username
+# Expected: 400
+# Expected message: "Username, email, and password are required"
+# @name signupMissingUsername
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "email": "missing-username@example.com",
+  "password": "{{password}}"
+}
+
+### 4. Signup - missing email
+# Expected: 400
+# Expected message: "Username, email, and password are required"
+# @name signupMissingEmail
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "missing_email_user",
+  "password": "{{password}}"
+}
+
+### 5. Signup - missing password
+# Expected: 400
+# Expected message: "Username, email, and password are required"
+# @name signupMissingPassword
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "missing_password_user",
+  "email": "missing-password@example.com"
+}
+
+### 6. Login - valid credentials
+# Run request 1 first.
+# Expected: 200
+# Expected message: "Logged in successfully"
+# Expected: accessToken cookie is set.
+# @name loginValid
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "{{signupValid.request.body.$.username}}",
+  "password": "{{password}}"
+}
+
+### 7. Login - missing username
+# Expected: 400
+# Expected message: "Username and password are required"
+# @name loginMissingUsername
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "password": "{{password}}"
+}
+
+### 8. Login - missing password
+# Expected: 400
+# Expected message: "Username and password are required"
+# @name loginMissingPassword
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "{{signupValid.request.body.$.username}}"
+}
+
+### 9. Login - unknown username
+# Expected: 401
+# Expected message: "Invalid username or password"
+# @name loginUnknownUser
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "definitely_missing_user",
+  "password": "{{password}}"
+}
+
+### 10. Login - wrong password
+# Run request 1 first.
+# Expected: 401
+# Expected message: "Invalid username or password"
+# @name loginWrongPassword
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "{{signupValid.request.body.$.username}}",
+  "password": "wrong-password"
+}
+
+### 11. Logout
+# Expected: 200
+# Expected message: "Logged out successfully"
+# Expected: accessToken cookie is cleared.
+# @name logoutValid
+POST {{baseUrl}}/logout

@@ -1,0 +1,101 @@
+@baseUrl = http://localhost:3000
+@password = test-password
+
+# Task-route checks.
+# Run FROM TOP TO BOTTOM because the setup request creates an authenticated user.
+
+### 1. Setup - sign up a fresh user
+# Expected: 201
+# This also authenticates the REST Client through the accessToken cookie.
+# @name signupTaskUser
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "rest_task_{{$timestamp}}",
+  "email": "rest_task_{{$timestamp}}@example.com",
+  "password": "{{password}}"
+}
+
+### 2. GET /users/tasks - fresh user
+# Expected: 200
+# Expected body shape:
+# {
+#   "status": "ok",
+#   "message": {
+#     "tasks": []
+#   }
+# }
+# @name getFreshUserTasks
+GET {{baseUrl}}/users/tasks
+
+### 3. POST /users/tasks - missing title
+# Expected: 400
+# Expected message: "Task title is required"
+# @name addTaskMissingTitle
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "description": "A description without a title"
+}
+
+### 4. POST /users/tasks - valid task
+# Expected: 201
+# Expected body status: "ok"
+# Expected message format: "Task ID: <number>"
+# @name addTaskValid
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "Task test one",
+  "description": "Created by 02-tasks.http"
+}
+
+### 5. GET /users/tasks - after creating one task
+# Expected: 200
+# Expected: message.tasks contains "Task test one" and belongs to this user.
+# @name getTasksAfterFirstCreate
+GET {{baseUrl}}/users/tasks
+
+### 6. POST /users/tasks - create second task
+# Expected: 201
+# @name addSecondTask
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "Task test two",
+  "description": "Second task used to verify multiple results"
+}
+
+### 7. GET /users/tasks - after creating two tasks
+# Expected: 200
+# Expected: message.tasks contains both tasks created by this file.
+# @name getTasksAfterSecondCreate
+GET {{baseUrl}}/users/tasks
+
+### 8. Logout
+# Expected: 200
+# @name logoutTaskUser
+POST {{baseUrl}}/logout
+
+### 9. GET /users/tasks - unauthenticated
+# Run request 8 first.
+# Expected: 401
+# Expected message: "You must log in first"
+# @name getTasksWithoutAuthentication
+GET {{baseUrl}}/users/tasks
+
+### 10. POST /users/tasks - unauthenticated
+# Expected: 401
+# Expected message: "You must log in first"
+# @name addTaskWithoutAuthentication
+POST {{baseUrl}}/users/tasks
+Content-Type: application/json
+
+{
+  "title": "Must not be created",
+  "description": "This request should be rejected before reaching the controller"
+}
